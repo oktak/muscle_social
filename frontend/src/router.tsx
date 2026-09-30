@@ -1,0 +1,19 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { Layout } from './Layout'
+import { Viewer } from './pages/Viewer'
+import { AddPost } from './pages/AddPost'
+import { Attributions } from './pages/Attributions'
+import { Login } from './pages/Login'
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <Viewer /> },
+      { path: 'add-post', element: <AddPost /> },
+      { path: 'attributions', element: <Attributions /> },
+      { path: 'login', element: <Login /> },
+    ],
+  },
+])

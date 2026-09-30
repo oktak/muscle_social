@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "muscles": [
+    {
+      "slug": "pectoralis-major",
+      "kind": "muscle",
+      "region": "chest",
+      "meshes": ["pectoralis major"],
+      "name": { "en": "Pectoralis major", "zh": "胸大肌" },
+      "summary": {
+        "en": "The big fan-shaped chest muscle. It pulls your arm across your body and is used in every push movement.",
+        "zh": "胸前一大片扇形的肌肉。它把手臂拉向身體中線，所有推的動作都會用到它。"
+      },
+      "description": {
+        "en": "A thick, fan-shaped muscle covering the front of the chest. It has three parts: clavicular (collarbone), sternocostal (breastbone) and abdominal. All three join into one thick tendon that inserts into the front of the upper arm (lateral lip of the intertubercular groove). Action: adducts and medially rotates the arm, and bends the arm forward from a raised position. Blood supply: pectoral branch of the thoracoacromial artery.",
+        "zh": "覆蓋整個胸前的厚扇形肌肉，分成三部分：鎖骨頭（起自鎖骨）、胸肋頭（起自胸骨與上肋）和腹頭。三部分匯合成一條厚肌腱，附著在上臂前方（結節間溝外側唇）。作用：內收並內旋手臂，以及把已舉起的手臂向前彎下。血液由胸肩峰動脈的胸肌分支供應。"
+      },
+      "training": {
+        "en": "Effective: controlled dumbbell or barbell press with the shoulder blades pinched together, plus dips and push-ups where you feel the chest stretch. Wrong posture that injures it: flaring the elbows out at 90°, bouncing the bar off the chest, and letting the shoulders roll forward — that shifts the load to the front of the shoulder joint instead of the chest.",
+        "zh": "有效練法：肩胛骨收緊固定的啞鈴或槓鈴臥推、雙槓臂屈伸，以及能感覺到胸部拉伸的伏地挺身。會造成傷害的錯誤姿勢：手肘向兩側張開成90度、槓鈴在胸口彈跳、肩膀向前塌——這些都會把負荷移到肩膀前方關節，而不是胸部。"
+      },
+      "care": {
+        "en": "Stretch: stand in a doorway with your forearm on the frame and lean forward until you feel a gentle pull across the chest. For pain at the front of the shoulder, check your desk posture first — a rounded upper back shortens the chest all day long.",
+        "zh": "伸展：站在門框旁，前臂貼住門框再身體前傾，直到胸前有輕微拉扯感。如果肩膀前方痠痛，先檢查坐姿——上背長時間彎曲會讓胸肌一直處於縮短狀態。"
+      }
+    },
+    {
+      "slug": "latissimus-dorsi",
+      "kind": "muscle",
+      "region": "back",
+      "meshes": ["latissimus dorsi"],
+      "name": { "en": "Latissimus dorsi", "zh": "背闊肌" },
+      "summary": {
+        "en": "The wide V-shaped muscle of the mid and lower back. It pulls the arm down and back — the muscle behind pull-ups and rows.",
+        "zh": "背部中下方兩側寬大的V形肌肉。它把手臂向下、向後拉，是引體向上和划船的主要動力來源。"
+      },
+      "description": {
+        "en": "A broad, flat muscle that starts from the lower spine, the thoracolumbar fascia and the back of the pelvis, then narrows and twists as it climbs to insert on the front of the upper arm (intertubercular groove). Action: adducts, extends and medially rotates the arm; it also pulls the trunk up when the arms are fixed (climbing).",
+        "zh": "一塊寬而扁的肌肉，起自下背脊椎、胸腰筋膜與骨盆後側，向上逐漸收窄並扭轉，最後附著在上臂前方（結節間溝）。作用：內收、伸展並內旋手臂；當手臂固定時，它會把軀幹向上拉（例如攀爬）。"
+      },
+      "training": {
+        "en": "Effective: pull-ups, chin-ups, seated cable rows and chest-supported rows where you pull the elbow down towards the hip, feeling the side of the back shorten. Wrong posture that causes trouble: shrugging the shoulders up to the ears, arching the lower back to throw the weight, and half-range reps — these hand the work to the upper traps and lower back instead.",
+        "zh": "有效練法：引體向上、反手引體、坐姿繩索划船與胸托划船，把手肘往髖的方向拉，感覺背部兩側收縮。會出問題的錯誤姿勢：聳肩到貼近耳朵、用腰部反弓甩重量、只做半程動作——這些會讓上斜方肌和下背代償。"
+      },
+      "care": {
+        "en": "Stretch: hang from a bar, or kneel and reach both hands to one side on a table until the whole side of the back opens up. If your shoulder pinches overhead, loosen the chest first — a tight pectoralis major pulls the shoulder forward.",
+        "zh": "伸展：單槓吊掛，或跪姿把雙手伸向桌子同一側，直到整個背部側面被打開。如果舉手時肩膀會夾痛，先放鬆胸部——過緊的胸大肌會把肩膀往前拉。"
+      }
+    },
+    {
+      "slug": "deltoid",
+      "kind": "muscle",
+      "region": "shoulder",
+      "meshes": ["deltoid"],
+      "name": { "en": "Deltoid", "zh": "三角肌" },
+      "summary": {
+        "en": "The cap over the shoulder joint. Front, middle and back heads raise the arm forward, sideways and backward.",
+        "zh": "包住肩關節的帽狀肌肉。前束、中束、後束分別把手臂往前、往側、往後舉起。"
+      },
+      "description": {
+        "en": "A three-headed muscle. The clavicular head starts at the collarbone, the acromial head from the shoulder tip, the spinal head from the spine of the scapula. All three insert on the deltoid tuberosity halfway down the upper arm. Together they abduct the arm beyond 15°; the front head flexes and internally rotates, the back head extends and externally rotates. The first 15° of lifting is done by the supraspinatus, not the deltoid.",
+        "zh": "有三個頭的肌肉：鎖骨頭起自鎖骨，肩峰頭起自肩膀尖端，脊柱頭起自肩胛骨岡。三者共同附著在上臂中段的三角肌粗隆。三束一起把手臂外展超過15度；前束負責屈曲與內旋，後束負責伸展與外旋。抬手最初的15度其實由棘上肌負責，不是三角肌。"
+      },
+      "training": {
+        "en": "Effective: lateral raises with a slight forward lean and controlled lowering, overhead press with the ribs down, and face pulls for the back head. Wrong posture that causes trouble: heaving the weight with the legs, swinging the torso, shrugging every rep up to the ears, and going too heavy on lateral raises — all of it grinds the supraspinatus tendon under the acromion.",
+        "zh": "有效練法：身體微微前傾、下放時控制速度的側平舉；肋骨收好的過頭推舉；還有針對後束的臉拉。會出問題的錯誤姿勢：用腿甩重量、軀幹搖擺、每次動作都聳肩、側平舉重量太重——這些都會讓棘上肌肌腱在肩峰下被磨擦。"
+      },
+      "care": {
+        "en": "Stretch: bring one arm across the chest and hold, then a doorway stretch for the front head. Pain that is worse at night or when lying on that shoulder is a sign to reduce overhead volume and get it checked.",
+        "zh": "伸展：把一隻手臂橫過胸前按住，再用門框拉伸前束。如果夜間或側睡壓到肩膀時更痛，代表要減少過頭動作的量，並找專業評估。"
+      }
+    },
+    {
+      "slug": "biceps-brachii",
+      "kind": "muscle",
+      "region": "arm",
+      "meshes": ["biceps brachii"],
+      "name": { "en": "Biceps brachii", "zh": "肱二頭肌" },
+      "summary": {
+        "en": "The two-headed muscle on the front of the upper arm. It bends the elbow and turns the palm up.",
+        "zh": "上臂前方有兩個頭的肌肉。它讓手肘彎曲，並把手掌翻向上。"
+      },
+      "description": {
+        "en": "The long head starts above the shoulder joint (supraglenoid tubercle) and the short head from the coracoid process. Both fuse into a belly that inserts onto the radial tuberosity, with a broad fascial expansion into the forearm fascia. Action: flexes the elbow and supinates the forearm (turning a screwdriver). It also assists in holding the humeral head in the socket.",
+        "zh": "長頭起自肩關節上方（盂上結節），短頭起自喙突，兩者合併成肌腹後附著在橈骨粗隆，並有大片筋膜擴張到前臂筋膜。作用：屈曲手肘並使前臂旋後（像轉螺絲起子）。它也協助把肱骨頭穩定在關節窩內。"
+      },
+      "training": {
+        "en": "Effective: curls with the upper arm pinned still — incline curls, hammer curls and preacher curls, lowering slowly for 2–3 seconds. Wrong posture that causes trouble: swinging the torso to throw the weight up, letting the elbow drift forward, and cutting the bottom half of the rep — you feel a bigger pump but the muscle does less work, and the front of the shoulder starts to ache.",
+        "zh": "有效練法：上臂完全固定的彎舉——斜板彎舉、槌式彎舉、牧師凳彎舉，下放時用2至3秒慢慢放。會出問題的錯誤姿勢：用軀幹甩重量、手肘一直往前移、省略動作下半段——泵感變大但肌肉實際做功更少，久了肩膀前方會痠痛。"
+      },
+      "care": {
+        "en": "Stretch: straighten the elbow and pull the wrist gently backwards, palm up. Pain in the front of the shoulder when lifting the arm overhead usually comes from the long head tendon being irritated — reduce load and stop the swinging first.",
+        "zh": "伸展：把手肘伸直，手掌朝上再輕輕把手腕向後拉。舉手過頭時肩膀前方疼痛，常常是長頭肌腱發炎——先降低重量並停止甩動動作。"
+      }
+    },
+    {
+      "slug": "calcaneal-tendon",
+      "kind": "tendon",
+      "region": "leg",
+      "meshes": ["calcaneal tendon"],
+      "name": { "en": "Calcaneal (Achilles) tendon", "zh": "跟腱" },
+      "summary": {
+        "en": "The thickest and strongest tendon in the body, joining the calf muscles to the heel bone. Every jump and sprint runs through it.",
+        "zh": "全身最粗最強的肌腱，把小腿肌肉連到腳跟骨。每一次跳躍和衝刺都要經過它。"
+      },
+      "description": {
+        "en": "A thick cord formed by the gastrocnemius and soleus muscles that inserts onto the back of the calcaneus (heel bone). It is about 15 cm long and can take loads over 8 times body weight during sprinting. Its blood supply is poorest 2–6 cm above the heel, which is exactly where most tears and tendinopathy happen. Action: plantarflexes the foot — it is what pushes you off the ground.",
+        "zh": "由腓腸肌與比目魚肌的肌腱匯合而成，附著在跟骨後方。全長約15公分，衝刺時可承受超過體重8倍的負荷。它在離腳跟2至6公分處血液供應最差，而這裡正好是最常發生斷裂和肌腱病變的位置。作用：讓腳掌下踩（蹠屈），就是把你推離地面的那條筋。"
+      },
+      "training": {
+        "en": "Effective: slow heavy heel raises (3 seconds up, 3 seconds down) both straight-knee and bent-knee to cover gastrocnemius and soleus, plus easy hopping to load it like real running. Wrong habits that injure it: jumping straight into sprinting or plyometrics with cold calves, always training only the straight-knee version, and stopping all loading when it hurts — tendons need gradual, consistent load to rebuild.",
+        "zh": "有效練法：慢速大重量的提踵（上3秒、下3秒），直膝與屈膝各做一遍以分別訓練腓腸肌和比目魚肌，加上輕鬆的跳躍，模擬跑步時的負荷。會傷害它的壞習慣：小腿沒熱身就直接衝刺或跳箱、只練直膝版本、一痛就完全停止負荷——肌腱需要漸進且持續的負荷才會修復。"
+      },
+      "care": {
+        "en": "Stretch: lean forward against a wall with the back heel down, keeping the heel flat and the arch lifted. A sudden sharp pop at the back of the ankle with a feeling of being kicked is an emergency — see a doctor the same day. Morning stiffness in the heel that eases after a few minutes is the classic early sign of tendinopathy.",
+        "zh": "伸展：面向牆壁前傾，後腳跟踩實、足弓提起，保持腳跟不離地。如果腳踝後方突然像被踢一樣劇烈刺痛，這是急症——請當天就醫。腳跟早上僵硬、活動幾分鐘後改善，是肌腱病變最典型的早期訊號。"
+      }
+    }
+  ]
+}

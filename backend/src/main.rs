@@ -1,5 +1,5 @@
 use actix_web::ResponseError;
-use muscle_api::{config, cors, db, error::AppError, routes};
+use muscle_api::{auth::RateLimiter, config, cors, db, error::AppError, routes};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -30,6 +30,7 @@ async fn main() -> std::io::Result<()> {
             .wrap(cors::build(&origins))
             .app_data(actix_web::web::Data::new(pool.clone()))
             .app_data(actix_web::web::Data::new(cfg.clone()))
+            .app_data(actix_web::web::Data::new(RateLimiter::default()))
             .app_data(actix_web::web::JsonConfig::default().limit(64 * 1024))
             .configure(routes::mount)
             .default_service(actix_web::web::route().to(|| async {

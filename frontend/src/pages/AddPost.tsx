@@ -1,7 +1,9 @@
+import { useAuth } from '../auth/AuthContext'
 import { useLang } from '../i18n/LangContext'
 
 export function AddPost() {
   const { t, pick } = useLang()
+  const { user } = useAuth()
 
   return (
     <div className="h-full overflow-y-auto p-4">
@@ -51,10 +53,7 @@ export function AddPost() {
 
         <div className="alert alert-warning text-sm">
           <p>
-            {pick({
-              en: 'Submitting needs a registered account — that part arrives in Phase 3.',
-              zh: '送出需要註冊帳號——這部分會在第 3 階段完成。',
-            })}
+            {user ? t.comingLater : t.signInToPost}
           </p>
         </div>
 

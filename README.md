@@ -8,15 +8,17 @@ The full build plan lives in [`IMPLEMENTATION.md`](./IMPLEMENTATION.md).
 
 ## Status
 
-Phase 0 and 1 (viewer) are done and running; Phase 2 (backend core) is done and tested:
+Phases 0–4 are done and tested:
 
 - [x] Vite + React + TypeScript frontend with Tailwind CSS v4 + daisyUI 5
 - [x] 3D body (467 meshes) with click-to-select, symmetric highlight, camera focus
 - [x] Bilingual reading panel (EN / 繁體中文) with search
 - [x] Mobile bottom sheet (peek / half / full) + desktop left fixed menu
 - [x] Rust Actix-Web API with SQLite (Postgres-ready), migrations, CORS, `/api/health`
-- [x] Backend core: `AppError` JSON errors, CJK word counter, 12 passing `cargo test` checks
-- [ ] Accounts, comments, social-post submission (Phase 3–5)
+- [x] Backend core: `AppError` JSON errors, CJK word counter, CORS and migration tests
+- [x] Accounts: register / login / logout / `/me`, 14-day session cookie, first user is admin
+- [x] Comments under all 467 parts: public list, 280-word daily meter, delete own comment
+- [ ] Social posts, auto-detect (Phase 5–6)
 
 ## Requirements
 
@@ -50,6 +52,18 @@ Open <http://localhost:5173>.
 Port 8081 is used locally because 8080 is taken by another project. The Rust code still defaults
 to 8080 when `PORT` is unset (handy on Render); keep `backend/.env` and
 `frontend/vite.config.ts` on the same port when you move it.
+
+### Accounts
+
+The first account you register becomes the admin; later accounts are members. Login is remembered
+by an `HttpOnly` cookie named `sid` for 14 days. Keep `COOKIE_SECURE=false` for local http and set
+`COOKIE_SECURE=true` on the live https site.
+
+### Comments
+
+Anyone can read comments. You need an account to post, and each account gets 280 words per day
+(Hong Kong time). Chinese counts one character as one word. The live meter shows your remaining
+words before you send. Deleting your comment removes it but does not give the words back.
 
 ### Why there is no CORS problem locally
 

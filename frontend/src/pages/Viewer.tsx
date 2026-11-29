@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
-import { bySlug, resolveMesh, symmetryKey, type Muscle } from '../data/catalog'
+import { bySlug, humanize, resolveMesh, symmetryKey, type Muscle } from '../data/catalog'
 import { InfoPanel } from '../components/InfoPanel'
+import { useComments } from '../hooks/useComments'
+import { useLang } from '../i18n/LangContext'
 import { ViewerCanvas } from '../three/ViewerCanvas'
 
 type Sel = { slug: string | null; mesh: string | null }
@@ -9,10 +11,15 @@ type Snap = 'peek' | 'half' | 'full'
 const NEXT: Record<Snap, Snap> = { peek: 'half', half: 'full', full: 'peek' }
 
 export function Viewer() {
+  const { pick } = useLang()
   const [sel, setSel] = useState<Sel | null>(null)
   const [snap, setSnap] = useState<Snap>('peek')
 
   const muscle = sel?.slug ? (bySlug.get(sel.slug) ?? null) : null
+  const commentTarget =
+    muscle?.slug ?? (sel?.mesh ? `mesh:${symmetryKey(sel.mesh).toLowerCase()}` : null)
+  const commentTitle = muscle ? pick(muscle.name) : sel?.mesh ? humanize(sel.mesh) : null
+  const comments = useComments(commentTarget)
 
   const needles = useMemo(() => {
     if (!sel) return null
@@ -47,6 +54,8 @@ export function Viewer() {
       onPickMuscle={pickMuscle}
       onClear={clear}
       showSearch={showSearch}
+      showComments={showSearch}
+      comments={{ target: commentTarget, title: commentTitle, state: comments }}
     />
   )
 

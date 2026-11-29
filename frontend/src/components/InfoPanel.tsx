@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Muscle } from '../data/catalog'
 import { humanize } from '../data/catalog'
+import type { CommentState } from '../hooks/useComments'
 import { useLang } from '../i18n/LangContext'
+import { CommentList } from './CommentList'
 import { SearchBox } from './SearchBox'
 
 type Tab = 'myth' | 'misinfo' | 'effective'
@@ -13,6 +15,12 @@ type Props = {
   onClear: () => void
   /** mobile peek state keeps the panel short: the search list is hidden once something is picked */
   showSearch?: boolean
+  showComments?: boolean
+  comments: {
+    target: string | null
+    title: string | null
+    state: CommentState
+  }
 }
 
 function LangToggle() {
@@ -48,7 +56,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-export function InfoPanel({ muscle, meshName, onPickMuscle, onClear, showSearch = true }: Props) {
+export function InfoPanel({
+  muscle,
+  meshName,
+  onPickMuscle,
+  onClear,
+  showSearch = true,
+  showComments = true,
+  comments,
+}: Props) {
   const { t, pick } = useLang()
   const [tab, setTab] = useState<Tab>('myth')
 
@@ -126,13 +142,12 @@ export function InfoPanel({ muscle, meshName, onPickMuscle, onClear, showSearch 
               </div>
             </div>
 
-            {/* Comments — Phase 4. */}
-            <div className="pt-1 pb-4">
-              <h3 className="mb-2 text-sm font-semibold">{t.comments}</h3>
-              <div className="rounded-box border border-dashed border-base-300 p-3 text-sm opacity-60">
-                {t.noComments}
-              </div>
-            </div>
+          </div>
+        )}
+
+        {showComments && comments.target && comments.title && (
+          <div className="pt-1 pb-4">
+            <CommentList title={comments.title} state={comments.state} />
           </div>
         )}
       </div>

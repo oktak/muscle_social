@@ -23,6 +23,7 @@ fn test_config() -> Config {
         frontend_origins: vec!["http://localhost:5173".into()],
         port: 8081,
         session_secret: "test-secret".into(),
+        cookie_secure: false,
         deepseek_api_key: None,
     }
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from './auth/AuthContext'
 import { useLang } from './i18n/LangContext'
 
 export function Layout() {
   const { t } = useLang()
+  const { user, loading, logout } = useAuth()
   const [navOpen, setNavOpen] = useState(false)
   const loc = useLocation()
   const close = () => setNavOpen(false)
@@ -12,7 +14,12 @@ export function Layout() {
     { to: '/', label: t.appName },
     { to: '/add-post', label: t.addPost },
     { to: '/attributions', label: t.attributions },
-    { to: '/login', label: t.login },
+    ...(user
+      ? [{ to: '/me', label: t.profile }]
+      : [
+          { to: '/login', label: t.login },
+          { to: '/register', label: t.register },
+        ]),
   ]
 
   return (
@@ -34,9 +41,35 @@ export function Layout() {
         <Link to="/add-post" className="btn btn-ghost btn-sm hidden sm:inline-flex">
           {t.addPost}
         </Link>
-        <Link to="/login" className="btn btn-primary btn-sm">
-          {t.login}
-        </Link>
+        {loading ? (
+          <span className="loading loading-spinner loading-sm" />
+        ) : user ? (
+          <div className="flex items-center gap-1">
+            <Link
+              to="/me"
+              className="btn btn-ghost btn-square btn-sm"
+              aria-label={t.profile}
+              onClick={close}
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" strokeLinecap="round" />
+              </svg>
+            </Link>
+            <button
+              className="btn btn-ghost btn-sm hidden sm:inline-flex"
+              onClick={() => {
+                void logout().then(close)
+              }}
+            >
+              {t.logout}
+            </button>
+          </div>
+        ) : (
+          <Link to="/login" className="btn btn-primary btn-sm">
+            {t.login}
+          </Link>
+        )}
       </header>
 
       {navOpen && (
@@ -65,6 +98,17 @@ export function Layout() {
                   </Link>
                 </li>
               ))}
+              {user && (
+                <li>
+                  <button
+                    onClick={() => {
+                      void logout().then(close)
+                    }}
+                  >
+                    {t.logout}
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
         </>

@@ -5,6 +5,7 @@ pub struct Config {
     pub frontend_origins: Vec<String>,
     pub port: u16,
     pub session_secret: String,
+    pub cookie_secure: bool,
     pub deepseek_api_key: Option<String>,
 }
 
@@ -28,6 +29,10 @@ impl Config {
         let session_secret =
             std::env::var("SESSION_SECRET").unwrap_or_else(|_| "dev-only-secret-change-me".into());
 
+        let cookie_secure = std::env::var("COOKIE_SECURE")
+            .map(|v| matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+            .unwrap_or(false);
+
         let deepseek_api_key = std::env::var("DEEPSEEK_API_KEY").ok().filter(|s| !s.is_empty());
 
         Self {
@@ -35,6 +40,7 @@ impl Config {
             frontend_origins,
             port,
             session_secret,
+            cookie_secure,
             deepseek_api_key,
         }
     }

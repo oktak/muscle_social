@@ -6,6 +6,22 @@ tabs, a member system with comments, and a submission UI for new post links.
 
 ---
 
+## Progress
+
+- [x] Phase 0 — repo skeleton, assets, first 5 muscle entries
+- [x] Phase 1 — 3D viewer, search, EN/中 toggle, mobile bottom sheet
+- [x] Phase 2 — migrations, CORS, error handling, tests, proxy health check
+- [x] Phase 3 — auth: register / login / logout / `/me`, 14-day `sid` cookie, first user admin
+- [x] Phase 4 — comments + 280-word daily meter on all 467 parts
+- [ ] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
+- [ ] Phase 6 — DeepSeek auto-detect + `/add-post` polish
+- [ ] Phase 7 — profile, admin page, attributions, empty/error states
+- [ ] Phase 8 — deploy to Pages + Render + Supabase
+
+Current position: Phase 4 is complete (24 Rust tests pass); start with Phase 5.
+
+---
+
 ## 0. Locked decisions
 
 | Topic | Choice |
@@ -212,8 +228,9 @@ count_words(s) = sum over s.split_whitespace():
    otherwise → 1
 ```
 Examples: `great deadlift tip` = 3, `背闊肌訓練重點` = 7.
-`POST /api/comments` rejects with `429` + `{remaining: 0}` when the day's budget is spent; the
-UI shows a daisyUI `progress` meter of `used/280`.
+`POST /api/comments` rejects with `429` + `{error, remaining}` when the comment is longer than
+today's remaining budget; the UI shows a daisyUI `progress` meter of `used/280`. Deleting a
+comment removes it from the list but does not refund the words used that day.
 
 ### Auto-detect
 Backend fetches `og:title` / `og:description` (graceful fallback when blocked), then calls
@@ -298,7 +315,8 @@ URL stays hidden. The same file works for the dev preview (`wrangler pages dev`)
 ## 8. Deployment
 
 **Environment variables (backend)**: `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_ORIGIN`,
-`PORT` (Render sets this), `DEEPSEEK_API_KEY` (optional), `RUST_LOG`.
+`PORT` (Render sets this), `COOKIE_SECURE` (`false` locally, `true` on https),
+`DEEPSEEK_API_KEY` (optional), `RUST_LOG`.
 **Environment variables (Pages)**: `API_ORIGIN` (e.g. `https://muscle-api.onrender.com`),
 `VITE_API_BASE` (empty when using the proxy).
 
@@ -368,8 +386,8 @@ medical advice.
    Posts are link-cards (platform icon + fetched title/thumbnail) opening in a new tab.
 2. **No email verification in v1** — sending mail needs an external provider/account, which the
    project rules avoid. Email format is validated; add-on later if wanted.
-3. **Comments are unmoderated but deletable** (author or admin); add an admin "hide" flag later
-   if spam appears.
+3. **Comments are unmoderated but deletable** (author or admin); deleting does not refund the
+   day's words. Add an admin "hide" flag later if spam appears.
 4. **Chinese content needs human review** — drafted in-repo, corrected by the owner; the JSON
    file makes editing a plain-text job.
 5. **Cloudflare Pages free + Render free**: the API sleeps after idle, first click may take

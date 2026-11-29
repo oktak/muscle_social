@@ -21,7 +21,7 @@ export default defineConfig({
     // Dev CORS: the browser only ever talks to this origin, Vite forwards /api to Rust.
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
       },
     },

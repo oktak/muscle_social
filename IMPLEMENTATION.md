@@ -34,7 +34,7 @@ muscle_social/
 │   └── muscles.json             # single source of truth: all content EN/ZH
 ├── frontend/                    # Vite + React + TS
 │   ├── package.json
-│   ├── vite.config.ts           # alias @shared -> ../shared, dev proxy /api -> :8080
+│   ├── vite.config.ts           # alias @shared -> ../shared, dev proxy /api -> :8081
 │   ├── index.html
 │   ├── public/
 │   │   ├── anatomy.glb          # downloaded asset (6.88 MB)
@@ -211,7 +211,7 @@ count_words(s) = sum over s.split_whitespace():
    token contains CJK (U+3400–U+9FFF, U+F900–U+FAFF) → number of CJK chars in it
    otherwise → 1
 ```
-Examples: `great deadlift tip` = 4, `背闊肌訓練重點` = 7.
+Examples: `great deadlift tip` = 3, `背闊肌訓練重點` = 7.
 `POST /api/comments` rejects with `429` + `{remaining: 0}` when the day's budget is spent; the
 UI shows a daisyUI `progress` meter of `used/280`.
 
@@ -230,14 +230,14 @@ Three environments, three answers. Getting this wrong is the classic `Failed to 
 
 ### 7.1 Development (localhost) — Vite dev proxy  ✅ primary approach
 `npm run dev` serves the frontend on `http://localhost:5173`; the Rust API runs on
-`http://localhost:8080`. They are **different origins**, which triggers CORS. Avoid it entirely
+`http://localhost:8081`. They are **different origins**, which triggers CORS. Avoid it entirely
 by letting Vite forward the calls:
 
 ```ts
 // frontend/vite.config.ts
 server: {
   proxy: {
-    '/api': { target: 'http://localhost:8080', changeOrigin: true }
+    '/api': { target: 'http://localhost:8081', changeOrigin: true }
   }
 }
 ```
@@ -246,7 +246,7 @@ The browser only ever sees same-origin `/api/...` requests → **no CORS preflig
 SameSite cookie problem**, and the session cookie is first-party.
 
 ### 7.2 Development fallback / direct calls — explicit CORS allow-list
-Needed if you ever call `http://localhost:8080` directly (e.g. testing with curl, Postman, or a
+Needed if you ever call `http://localhost:8081` directly (e.g. testing with curl, Postman, or a
 second frontend dev server):
 
 ```rust
@@ -290,7 +290,7 @@ URL stays hidden. The same file works for the dev preview (`wrangler pages dev`)
 
 | Environment | Frontend origin | API origin | Mechanism | Cookie |
 |---|---|---|---|---|
-| Dev | `localhost:5173` | `localhost:8080` | **Vite proxy `/api`** (CORS allow-list as fallback) | `SameSite=Lax` |
+| Dev | `localhost:5173` | `localhost:8081` | **Vite proxy `/api`** (CORS allow-list as fallback) | `SameSite=Lax` |
 | Production | `xxx.pages.dev` | `onrender.com` | **Pages Functions proxy** (CORS allow-list as fallback) | `SameSite=Lax` behind the proxy / `SameSite=None; Secure` for direct CORS |
 
 ---
@@ -374,5 +374,5 @@ medical advice.
    file makes editing a plain-text job.
 5. **Cloudflare Pages free + Render free**: the API sleeps after idle, first click may take
    ~50 s (documented in the README).
-6. **Dev CORS**: never call `http://localhost:8080` from the browser directly without either the
+6. **Dev CORS**: never call `http://localhost:8081` from the browser directly without either the
    Vite proxy or the explicit allow-list in §7.2 — see §7 for the full matrix.

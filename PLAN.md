@@ -41,5 +41,5 @@ Be ready to deploy on CloudFlare work page with Supabase as database, render.com
 
 
 
-
+Plan the whole project and write your plan into ./IMPLEMENTATION.md
 

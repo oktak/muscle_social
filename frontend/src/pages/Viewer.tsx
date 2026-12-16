@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { bySlug, humanize, resolveMesh, symmetryKey, type Muscle } from '../data/catalog'
 import { InfoPanel } from '../components/InfoPanel'
 import { useComments } from '../hooks/useComments'
+import { usePosts, type PostTab } from '../hooks/usePosts'
 import { useLang } from '../i18n/LangContext'
 import { ViewerCanvas } from '../three/ViewerCanvas'
 
@@ -14,12 +15,14 @@ export function Viewer() {
   const { pick } = useLang()
   const [sel, setSel] = useState<Sel | null>(null)
   const [snap, setSnap] = useState<Snap>('peek')
+  const [postTab, setPostTab] = useState<PostTab>('myth')
 
   const muscle = sel?.slug ? (bySlug.get(sel.slug) ?? null) : null
-  const commentTarget =
+  const partTarget =
     muscle?.slug ?? (sel?.mesh ? `mesh:${symmetryKey(sel.mesh).toLowerCase()}` : null)
   const commentTitle = muscle ? pick(muscle.name) : sel?.mesh ? humanize(sel.mesh) : null
-  const comments = useComments(commentTarget)
+  const comments = useComments(partTarget)
+  const posts = usePosts(partTarget, postTab)
 
   const needles = useMemo(() => {
     if (!sel) return null
@@ -55,7 +58,9 @@ export function Viewer() {
       onClear={clear}
       showSearch={showSearch}
       showComments={showSearch}
-      comments={{ target: commentTarget, title: commentTitle, state: comments }}
+      showPosts={showSearch}
+      comments={{ target: partTarget, title: commentTitle, state: comments }}
+      posts={{ tab: postTab, setTab: setPostTab, state: posts }}
     />
   )
 

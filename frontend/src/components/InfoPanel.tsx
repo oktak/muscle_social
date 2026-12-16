@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import type { Muscle } from '../data/catalog'
 import { humanize } from '../data/catalog'
 import type { CommentState } from '../hooks/useComments'
+import type { PostState, PostTab } from '../hooks/usePosts'
 import { useLang } from '../i18n/LangContext'
 import { CommentList } from './CommentList'
 import { SearchBox } from './SearchBox'
-
-type Tab = 'myth' | 'misinfo' | 'effective'
+import { SocialTabs } from './SocialTabs'
 
 type Props = {
   muscle: Muscle | null
@@ -16,10 +15,16 @@ type Props = {
   /** mobile peek state keeps the panel short: the search list is hidden once something is picked */
   showSearch?: boolean
   showComments?: boolean
+  showPosts?: boolean
   comments: {
     target: string | null
     title: string | null
     state: CommentState
+  }
+  posts: {
+    tab: PostTab
+    setTab: (tab: PostTab) => void
+    state: PostState
   }
 }
 
@@ -63,10 +68,11 @@ export function InfoPanel({
   onClear,
   showSearch = true,
   showComments = true,
+  showPosts = true,
   comments,
+  posts,
 }: Props) {
   const { t, pick } = useLang()
-  const [tab, setTab] = useState<Tab>('myth')
 
   const regionLabel = (r: string) => (t.regions as Record<string, string>)[r] ?? r
   const withSearch = showSearch || (!muscle && !meshName)
@@ -120,28 +126,12 @@ export function InfoPanel({
               <Section title={t.care}>{pick(muscle.care)}</Section>
             </div>
 
-            {/* Social posts, grouped by tab — filled in when the API is up (Phase 5). */}
-            <div className="pt-1">
-              <h3 className="mb-2 text-sm font-semibold">{t.socialLinks}</h3>
-              <div role="tablist" className="tabs tabs-boxed tabs-sm bg-base-200">
-                {(['myth', 'misinfo', 'effective'] as const).map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === k}
-                    className={`tab ${tab === k ? 'tab-active' : ''}`}
-                    onClick={() => setTab(k)}
-                  >
-                    {t.tabs[k]}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-2 rounded-box border border-dashed border-base-300 p-3 text-sm opacity-60">
-                {t.noPosts}
-              </div>
-            </div>
+          </div>
+        )}
 
+        {showPosts && comments.target && (
+          <div className="pt-1">
+            <SocialTabs tab={posts.tab} setTab={posts.setTab} state={posts.state} />
           </div>
         )}
 

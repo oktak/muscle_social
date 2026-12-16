@@ -13,12 +13,12 @@ tabs, a member system with comments, and a submission UI for new post links.
 - [x] Phase 2 — migrations, CORS, error handling, tests, proxy health check
 - [x] Phase 3 — auth: register / login / logout / `/me`, 14-day `sid` cookie, first user admin
 - [x] Phase 4 — comments + 280-word daily meter on all 467 parts
-- [ ] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
+- [x] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
 - [ ] Phase 6 — DeepSeek auto-detect + `/add-post` polish
 - [ ] Phase 7 — profile, admin page, attributions, empty/error states
 - [ ] Phase 8 — deploy to Pages + Render + Supabase
 
-Current position: Phase 4 is complete (24 Rust tests pass); start with Phase 5.
+Current position: Phase 5 is complete (28 Rust tests pass); start with Phase 6.
 
 ---
 
@@ -202,7 +202,7 @@ comment_usage(user_id, day, words, PRIMARY KEY(user_id, day))   -- day = YYYY-MM
 | POST | `/api/auth/login` | public | → sets cookie |
 | POST | `/api/auth/logout` | member | deletes session row, clears cookie |
 | GET | `/api/auth/me` | member | profile + today's usage |
-| GET | `/api/posts?muscle=&tab=` | public | approved only (admin may pass `status=all`) |
+| GET | `/api/posts?muscle=&tab=` | public | approved only; all moderation states use `/api/admin/posts` |
 | POST | `/api/posts` | member | url, muscle_slug, tab, category, note → `pending` |
 | GET | `/api/admin/posts?status=pending` | admin | queue |
 | POST | `/api/admin/posts/{id}/review` | admin | `{action: approve\|reject}` |
@@ -216,7 +216,8 @@ comment_usage(user_id, day, words, PRIMARY KEY(user_id, day))   -- day = YYYY-MM
 `argon2id` hash (default params) → 32-byte random session token (hex) stored in `sessions` →
 `Set-Cookie: sid=…; HttpOnly; Path=/; SameSite=Lax; Secure`. Middleware `require_session` /
 `require_admin` resolve the user into request data. Basic in-memory rate limits:
-10/min per IP on login+register, 10/hour per user on `/api/ai/detect`, 20 posts/day per user.
+10/min per IP on login+register, 10/hour per user on `/api/ai/detect`. Post submits are
+DB-counted at 20/day per user and return `429` + `{error, remaining}`.
 
 The first registered user is promoted to `role=admin` (documented in the README).
 
@@ -354,9 +355,9 @@ US$1 (~HK$7.8 / ¥2.2 per 3,000 calls).
 | 7 | Profile, admin page, attributions page, empty/error states | All routes reachable, mobile + desktop checked |
 | 8 | Deploy: Pages + Render + Supabase, README, licence text | Live URL works on a phone; production data survives a redeploy |
 
-**Testing**: `cargo test` for word counting (EN/ZH/mixed), auth, moderation and budget
-enforcement; `tsc --noEmit` + `npm run lint` for the frontend; manual browser check after every
-phase; save with git before each big phase.
+**Testing**: `cargo test` (28 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
+and both budgets; `tsc --noEmit` + `npm run lint` + `npm run build` for the frontend; manual
+browser check after every phase; save with git before each big phase.
 
 ---
 
@@ -394,3 +395,5 @@ medical advice.
    ~50 s (documented in the README).
 6. **Dev CORS**: never call `http://localhost:8081` from the browser directly without either the
    Vite proxy or the explicit allow-list in §7.2 — see §7 for the full matrix.
+7. **Auto-detect is still off** in `/add-post`; the button is shown but disabled until Phase 6.
+   Manual part selection already covers all 467 meshes.

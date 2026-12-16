@@ -10,13 +10,14 @@ use actix_web::{web, FromRequest, HttpRequest, HttpResponse};
 use argon2::password_hash::rand_core::{OsRng, RngCore};
 use argon2::password_hash::SaltString;
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
-use chrono::{FixedOffset, Utc};
+use chrono::{Duration as ChronoDuration, FixedOffset, Utc};
 use serde::Serialize;
 use sqlx::AnyPool;
 
 use crate::error::{AppError, AppResult};
 
 pub const DAILY_WORD_LIMIT: i64 = 280;
+pub const DAILY_POST_LIMIT: i64 = 20;
 const SESSION_DAYS: i64 = 14;
 
 #[derive(Clone, Debug, Serialize)]
@@ -42,6 +43,19 @@ pub fn now_utc() -> String {
 pub fn hk_today() -> String {
     let hk = FixedOffset::east_opt(8 * 3600).expect("valid Hong Kong offset");
     Utc::now().with_timezone(&hk).format("%Y-%m-%d").to_string()
+}
+
+pub fn hk_day_bounds() -> (String, String) {
+    let hk = FixedOffset::east_opt(8 * 3600).expect("valid Hong Kong offset");
+    let today = Utc::now().with_timezone(&hk).date_naive();
+    let start = today
+        .and_hms_opt(0, 0, 0)
+        .expect("valid Hong Kong midnight")
+        .and_local_timezone(hk)
+        .single()
+        .expect("valid Hong Kong midnight");
+    let end = start + ChronoDuration::days(1);
+    (start.to_utc().to_rfc3339(), end.to_utc().to_rfc3339())
 }
 
 pub fn hash_password(password: &str) -> AppResult<String> {

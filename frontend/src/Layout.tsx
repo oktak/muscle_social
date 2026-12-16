@@ -14,6 +14,7 @@ export function Layout() {
     { to: '/', label: t.appName },
     { to: '/add-post', label: t.addPost },
     { to: '/attributions', label: t.attributions },
+    ...(user?.role === 'admin' ? [{ to: '/admin', label: t.admin }] : []),
     ...(user
       ? [{ to: '/me', label: t.profile }]
       : [
@@ -41,6 +42,11 @@ export function Layout() {
         <Link to="/add-post" className="btn btn-ghost btn-sm hidden sm:inline-flex">
           {t.addPost}
         </Link>
+        {user?.role === 'admin' && (
+          <Link to="/admin" className="btn btn-ghost btn-sm hidden sm:inline-flex">
+            {t.admin}
+          </Link>
+        )}
         {loading ? (
           <span className="loading loading-spinner loading-sm" />
         ) : user ? (

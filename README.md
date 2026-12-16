@@ -8,7 +8,7 @@ The full build plan lives in [`IMPLEMENTATION.md`](./IMPLEMENTATION.md).
 
 ## Status
 
-Phases 0–4 are done and tested:
+Phases 0–5 are done and tested:
 
 - [x] Vite + React + TypeScript frontend with Tailwind CSS v4 + daisyUI 5
 - [x] 3D body (467 meshes) with click-to-select, symmetric highlight, camera focus
@@ -18,7 +18,8 @@ Phases 0–4 are done and tested:
 - [x] Backend core: `AppError` JSON errors, CJK word counter, CORS and migration tests
 - [x] Accounts: register / login / logout / `/me`, 14-day session cookie, first user is admin
 - [x] Comments under all 467 parts: public list, 280-word daily meter, delete own comment
-- [ ] Social posts, auto-detect (Phase 5–6)
+- [x] Social posts: member submit → pending → admin approve/reject → viewer tabs under all parts
+- [ ] DeepSeek auto-detect + `/add-post` polish (Phase 6)
 
 ## Requirements
 
@@ -65,6 +66,13 @@ Anyone can read comments. You need an account to post, and each account gets 280
 (Hong Kong time). Chinese counts one character as one word. The live meter shows your remaining
 words before you send. Deleting your comment removes it but does not give the words back.
 
+### Social posts
+
+Log in and open **Add a post**. Pick any of the 467 parts, choose a tab and content type, paste a
+link, and submit. It starts as `pending`, so nobody else sees it yet. The first account is the
+admin; open **Admin** to approve or reject it. Approved links appear under the part's tabs, and
+rejected links stay hidden. Each member can submit 20 posts per day (Hong Kong time).
+
 ### Why there is no CORS problem locally
 
 The browser only ever talks to `localhost:5173`. Vite forwards `/api/*` to the Rust server
@@ -79,8 +87,9 @@ See `IMPLEMENTATION.md` §7 for the production variants.
 shared/muscles.json    all reading content, English + Traditional Chinese (one source of truth)
 frontend/              Vite + React + TS + Tailwind v4 + daisyUI 5
   public/anatomy.glb   3D body, 467 meshes (BodyParts3D + Z-Anatomy, CC BY-SA)
-  public/mesh_mapping.json  per-mesh metadata (mesh name, is tendon, FMA/BP ids)
+  public/mesh_mapping.json  per-mesh metadata; also powers the /add-post part picker
 backend/               Rust Actix-Web 4 + sqlx (SQLite now, Postgres later)
+  src/routes/            health, auth, comments, posts, admin
   migrations/0001_init.sql   users, sessions, social_posts, comments, comment_usage
 ```
 

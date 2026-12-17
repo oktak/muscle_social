@@ -25,6 +25,8 @@ fn test_config() -> Config {
         session_secret: "test-secret".into(),
         cookie_secure: false,
         deepseek_api_key: None,
+        deepseek_api_url: "https://api.deepseek.com/chat/completions".into(),
+        deepseek_model: "deepseek-chat".into(),
     }
 }
 
@@ -46,6 +48,7 @@ async fn health_route_returns_ok_json() {
     assert_eq!(body["status"], "ok");
     assert_eq!(body["db"], "sqlite");
     assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(body["ai"], false);
 }
 
 #[actix_web::test]

@@ -27,6 +27,8 @@ fn test_config() -> Config {
         session_secret: "test-secret".into(),
         cookie_secure: false,
         deepseek_api_key: None,
+        deepseek_api_url: "https://api.deepseek.com/chat/completions".into(),
+        deepseek_model: "deepseek-chat".into(),
     }
 }
 

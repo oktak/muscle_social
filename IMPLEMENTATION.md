@@ -14,11 +14,11 @@ tabs, a member system with comments, and a submission UI for new post links.
 - [x] Phase 3 — auth: register / login / logout / `/me`, 14-day `sid` cookie, first user admin
 - [x] Phase 4 — comments + 280-word daily meter on all 467 parts
 - [x] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
-- [ ] Phase 6 — DeepSeek auto-detect + `/add-post` polish
+- [x] Phase 6 — DeepSeek auto-detect + `/add-post` polish
 - [ ] Phase 7 — profile, admin page, attributions, empty/error states
 - [ ] Phase 8 — deploy to Pages + Render + Supabase
 
-Current position: Phase 5 is complete (28 Rust tests pass); start with Phase 6.
+Current position: Phase 6 is complete (30 Rust tests pass); start with Phase 7.
 
 ---
 
@@ -234,10 +234,10 @@ today's remaining budget; the UI shows a daisyUI `progress` meter of `used/280`.
 comment removes it from the list but does not refund the words used that day.
 
 ### Auto-detect
-Backend fetches `og:title` / `og:description` (graceful fallback when blocked), then calls
-DeepSeek `deepseek-flash` with a JSON-mode prompt listing all curated muscle slugs (EN + ZH),
+Backend fetches `og:title` / `og:description` / `og:image` (graceful fallback when blocked), then calls
+DeepSeek `deepseek-chat` (JSON object mode) with a prompt listing curated muscle slugs (EN + ZH),
 the 3 tabs and the 4 categories. If `DEEPSEEK_API_KEY` is unset the endpoint returns `503` and
-the UI hides the button — manual selection always works.
+the UI hides the button — manual selection always works. `/api/health` reports `"ai": true/false`.
 
 ---
 
@@ -317,7 +317,7 @@ URL stays hidden. The same file works for the dev preview (`wrangler pages dev`)
 
 **Environment variables (backend)**: `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_ORIGIN`,
 `PORT` (Render sets this), `COOKIE_SECURE` (`false` locally, `true` on https),
-`DEEPSEEK_API_KEY` (optional), `RUST_LOG`.
+`DEEPSEEK_API_KEY` (optional), `DEEPSEEK_API_URL`/`DEEPSEEK_MODEL` (optional overrides), `RUST_LOG`.
 **Environment variables (Pages)**: `API_ORIGIN` (e.g. `https://muscle-api.onrender.com`),
 `VITE_API_BASE` (empty when using the proxy).
 
@@ -355,7 +355,7 @@ US$1 (~HK$7.8 / ¥2.2 per 3,000 calls).
 | 7 | Profile, admin page, attributions page, empty/error states | All routes reachable, mobile + desktop checked |
 | 8 | Deploy: Pages + Render + Supabase, README, licence text | Live URL works on a phone; production data survives a redeploy |
 
-**Testing**: `cargo test` (28 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
+**Testing**: `cargo test` (30 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
 and both budgets; `tsc --noEmit` + `npm run lint` + `npm run build` for the frontend; manual
 browser check after every phase; save with git before each big phase.
 
@@ -395,5 +395,5 @@ medical advice.
    ~50 s (documented in the README).
 6. **Dev CORS**: never call `http://localhost:8081` from the browser directly without either the
    Vite proxy or the explicit allow-list in §7.2 — see §7 for the full matrix.
-7. **Auto-detect is still off** in `/add-post`; the button is shown but disabled until Phase 6.
-   Manual part selection already covers all 467 meshes.
+7. **Auto-detect needs a key**: set `DEEPSEEK_API_KEY` in `backend/.env` to show the button.
+   Without it the button stays hidden and manual selection still works for all 467 parts.

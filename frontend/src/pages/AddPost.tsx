@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../api/client'
+import { ApiError, api } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { loadPartOptions, type PartOption } from '../data/parts'
 import { submitPost, type PostCategory, type PostTab } from '../hooks/usePosts'
@@ -8,6 +8,15 @@ import { useLang } from '../i18n/LangContext'
 
 const TABS: PostTab[] = ['myth', 'misinfo', 'effective']
 const CATEGORIES: PostCategory[] = ['training', 'stretch', 'pain_relief', 'healing']
+
+type DetectResult = {
+  muscle_slug: string | null
+  tab: PostTab | null
+  category: PostCategory | null
+  title: string | null
+  image: string | null
+  confidence: number
+}
 
 export function AddPost() {
   const { t, pick, lang } = useLang()
@@ -21,7 +30,11 @@ export function AddPost() {
   const [category, setCategory] = useState<PostCategory>('training')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [detecting, setDetecting] = useState(false)
+  const [aiEnabled, setAiEnabled] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [title, setTitle] = useState('')
+  const [previewImage, setPreviewImage] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -34,6 +47,14 @@ export function AddPost() {
     return () => {
       active = false
     }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    void api<{ ai?: boolean }>('/health').then((h) => {
+      if (active) setAiEnabled(Boolean(h.ai))
+    }).catch(() => {})
+    return () => { active = false }
   }, [])
 
   const filtered = useMemo(() => {
@@ -57,15 +78,41 @@ export function AddPost() {
         category,
         note: note.trim(),
         lang,
+        ...(title.trim() ? { title: title.trim() } : {}),
       })
       setMessage(`${t.postPending} ${t.postSubmitted(res.remaining)}`)
       setUrl('')
       setNote('')
+      setTitle('')
+      setPreviewImage(null)
     } catch (err) {
       const detail = err instanceof ApiError ? err.message : ''
       setMessage(`${t.postFailed} ${detail}`.trim())
     } finally {
       setBusy(false)
+    }
+  }
+
+  const detect = async () => {
+    if (!url.trim() || !user) return
+    setDetecting(true)
+    setMessage(null)
+    try {
+      const res = await api<DetectResult>('/ai/detect', {
+        method: 'POST',
+        body: JSON.stringify({ url: url.trim(), text: note.trim() || undefined }),
+      })
+      if (res.muscle_slug) setPart(res.muscle_slug)
+      if (res.tab) setTab(res.tab)
+      if (res.category) setCategory(res.category)
+      if (res.title) setTitle(res.title)
+      if (res.image) setPreviewImage(res.image)
+      setMessage(t.detectReady)
+    } catch (err) {
+      const detail = err instanceof ApiError ? err.message : ''
+      setMessage(`${t.detectFailed} ${detail}`.trim())
+    } finally {
+      setDetecting(false)
     }
   }
 
@@ -161,9 +208,24 @@ export function AddPost() {
           />
         </fieldset>
 
-        <button type="button" className="btn btn-ghost w-full" disabled>
-          {t.autoDetect}
-        </button>
+        {aiEnabled && (
+          <button
+            type="button"
+            className="btn btn-ghost w-full"
+            disabled={!user || !url.trim() || detecting}
+            onClick={() => { void detect() }}
+          >
+            {detecting ? t.detecting : t.autoDetect}
+          </button>
+        )}
+
+        {(title || previewImage) && (
+          <div className="rounded-box border border-base-300 bg-base-100 p-3">
+            {previewImage && <img src={previewImage} alt="" className="mb-2 max-h-40 w-full rounded-box object-cover" loading="lazy" />}
+            {title && <p className="text-sm font-semibold">{title}</p>}
+            {url && <a className="link link-primary text-xs" href={url} target="_blank" rel="noreferrer">{t.openLink}</a>}
+          </div>
+        )}
 
         {!user && (
           <div className="alert alert-warning text-sm">

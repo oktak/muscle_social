@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod ai;
 pub mod auth;
 pub mod comments;
 pub mod health;
@@ -13,6 +14,7 @@ pub fn mount(cfg: &mut actix_web::web::ServiceConfig) {
             .configure(comments::mount)
             .configure(posts::mount)
             .configure(admin::mount)
+            .configure(ai::mount)
             .route("/usage", actix_web::web::get().to(comments::usage)),
     );
 }

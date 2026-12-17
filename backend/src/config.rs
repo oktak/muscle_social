@@ -7,6 +7,8 @@ pub struct Config {
     pub session_secret: String,
     pub cookie_secure: bool,
     pub deepseek_api_key: Option<String>,
+    pub deepseek_api_url: String,
+    pub deepseek_model: String,
 }
 
 impl Config {
@@ -34,6 +36,10 @@ impl Config {
             .unwrap_or(false);
 
         let deepseek_api_key = std::env::var("DEEPSEEK_API_KEY").ok().filter(|s| !s.is_empty());
+        let deepseek_api_url = std::env::var("DEEPSEEK_API_URL")
+            .unwrap_or_else(|_| "https://api.deepseek.com/chat/completions".into());
+        let deepseek_model =
+            std::env::var("DEEPSEEK_MODEL").unwrap_or_else(|_| "deepseek-chat".into());
 
         Self {
             database_url,
@@ -42,6 +48,8 @@ impl Config {
             session_secret,
             cookie_secure,
             deepseek_api_key,
+            deepseek_api_url,
+            deepseek_model,
         }
     }
 }

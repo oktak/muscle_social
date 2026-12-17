@@ -8,7 +8,7 @@ The full build plan lives in [`IMPLEMENTATION.md`](./IMPLEMENTATION.md).
 
 ## Status
 
-Phases 0–5 are done and tested:
+Phases 0–6 are done and tested:
 
 - [x] Vite + React + TypeScript frontend with Tailwind CSS v4 + daisyUI 5
 - [x] 3D body (467 meshes) with click-to-select, symmetric highlight, camera focus
@@ -19,7 +19,8 @@ Phases 0–5 are done and tested:
 - [x] Accounts: register / login / logout / `/me`, 14-day session cookie, first user is admin
 - [x] Comments under all 467 parts: public list, 280-word daily meter, delete own comment
 - [x] Social posts: member submit → pending → admin approve/reject → viewer tabs under all parts
-- [ ] DeepSeek auto-detect + `/add-post` polish (Phase 6)
+- [x] DeepSeek auto-detect in `/add-post` (optional, needs `DEEPSEEK_API_KEY`)
+- [ ] Profile polish, attributions, admin polish, deploy (Phase 7–8)
 
 ## Requirements
 
@@ -72,6 +73,10 @@ Log in and open **Add a post**. Pick any of the 467 parts, choose a tab and cont
 link, and submit. It starts as `pending`, so nobody else sees it yet. The first account is the
 admin; open **Admin** to approve or reject it. Approved links appear under the part's tabs, and
 rejected links stay hidden. Each member can submit 20 posts per day (Hong Kong time).
+
+If `DEEPSEEK_API_KEY` is set in `backend/.env`, the form shows **Auto-detect**. It fetches the page
+title/description and suggests part, tab, category, and title; you can edit before submitting.
+You can also set `DEEPSEEK_API_URL` and `DEEPSEEK_MODEL` in `backend/.env` to change the endpoint/model.
 
 ### Why there is no CORS problem locally
 

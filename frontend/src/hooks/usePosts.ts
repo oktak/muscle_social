@@ -112,6 +112,8 @@ export async function submitPost(input: {
   category: PostCategory
   note: string
   lang: string
+  title?: string
+  platform?: string
 }): Promise<SubmitResult> {
   return api<SubmitResult>('/posts', {
     method: 'POST',

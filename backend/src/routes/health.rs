@@ -17,6 +17,7 @@ async fn health(pool: web::Data<sqlx::AnyPool>, app: web::Data<Config>) -> impl 
         "status": if db_ok { "ok" } else { "database unreachable" },
         "db": db::driver_name(&app.database_url),
         "version": env!("CARGO_PKG_VERSION"),
+        "ai": app.deepseek_api_key.is_some(),
     });
 
     if db_ok {

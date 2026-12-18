@@ -46,6 +46,12 @@ export function Attributions() {
       url: 'https://threejs.org/',
       licence: 'MIT',
     },
+    {
+        what: pick({ en: 'AI auto-detect (optional)', zh: 'AI 自動偵測（可選）' }),
+        who: 'DeepSeek API',
+        url: 'https://api-docs.deepseek.com/',
+        licence: pick({ en: 'Usage billed per token', zh: '按 token 計費' }),
+      },
   ]
 
   return (
@@ -81,6 +87,12 @@ export function Attributions() {
         <div className="alert alert-info text-sm">
           <p>{t.disclaimer}</p>
         </div>
+        <p className="text-xs opacity-60">
+          {pick({
+            en: 'CC BY-SA assets keep the same share-alike licence. Colours and highlights were modified for this project.',
+            zh: 'CC BY-SA 素材須沿用相同授權方式分享。本專案修改了顏色與高亮顯示。',
+          })}
+        </p>
       </div>
     </div>
   )

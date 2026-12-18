@@ -88,7 +88,14 @@ export function InfoPanel({
       )}
 
       <div className={`${somethingPicked ? 'order-1' : 'order-2'} p-4`}>
-        {!muscle && !meshName && <p className="text-sm opacity-60">{t.pickSomething}</p>}
+        {!muscle && !meshName && (
+          <div className="space-y-3">
+            <p className="text-sm opacity-60">{t.pickSomething}</p>
+            <div className="rounded-box border border-dashed border-base-300 p-3 text-xs opacity-60">
+              {t.disclaimer}
+            </div>
+          </div>
+        )}
 
         {!muscle && meshName && (
           <div className="space-y-2">

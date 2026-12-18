@@ -234,6 +234,49 @@ async fn comments_require_login_and_non_empty_body() {
 }
 
 #[actix_web::test]
+async fn my_comments_lists_only_own_comments() {
+    let pool = fresh_pool().await;
+    let app = test::init_service(
+        App::new()
+            .app_data(web::Data::new(pool))
+            .app_data(web::Data::new(test_config()))
+            .app_data(web::Data::new(RateLimiter::default()))
+            .configure(routes::mount),
+    )
+    .await;
+
+    let a = register_cookie!(&app, "a2@example.com", "A");
+    let b = register_cookie!(&app, "b2@example.com", "B");
+
+    for (cookie, body) in [(&a, "mine"), (&b, "yours")] {
+        let res = test::call_service(
+            &app,
+            test::TestRequest::post()
+                .uri("/api/comments")
+                .insert_header((header::COOKIE, cookie.clone()))
+                .set_json(json!({"muscle_slug":"latissimus-dorsi","body": body}))
+                .to_request(),
+        )
+        .await;
+        assert_eq!(res.status(), StatusCode::OK);
+    }
+
+    let mine = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/comments/mine")
+            .insert_header((header::COOKIE, a))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(mine.status(), StatusCode::OK);
+    let body: Value = test::read_body_json(mine).await;
+    let items = body["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["body"], "mine");
+}
+
+#[actix_web::test]
 async fn delete_allows_owner_or_admin_without_refund() {
     let pool = fresh_pool().await;
     let app = test::init_service(

@@ -8,7 +8,7 @@ The full build plan lives in [`IMPLEMENTATION.md`](./IMPLEMENTATION.md).
 
 ## Status
 
-Phases 0–6 are done and tested:
+Phases 0–7 are done and tested:
 
 - [x] Vite + React + TypeScript frontend with Tailwind CSS v4 + daisyUI 5
 - [x] 3D body (467 meshes) with click-to-select, symmetric highlight, camera focus
@@ -20,7 +20,8 @@ Phases 0–6 are done and tested:
 - [x] Comments under all 467 parts: public list, 280-word daily meter, delete own comment
 - [x] Social posts: member submit → pending → admin approve/reject → viewer tabs under all parts
 - [x] DeepSeek auto-detect in `/add-post` (optional, needs `DEEPSEEK_API_KEY`)
-- [ ] Profile polish, attributions, admin polish, deploy (Phase 7–8)
+- [x] Profile shows/deletes your comments; attributions + disclaimer footer; admin refresh
+- [ ] Deploy (Phase 8)
 
 ## Requirements
 

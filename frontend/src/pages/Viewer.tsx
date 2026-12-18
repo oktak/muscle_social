@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { bySlug, humanize, resolveMesh, symmetryKey, type Muscle } from '../data/catalog'
 import { InfoPanel } from '../components/InfoPanel'
 import { useComments } from '../hooks/useComments'
@@ -13,9 +14,25 @@ const NEXT: Record<Snap, Snap> = { peek: 'half', half: 'full', full: 'peek' }
 
 export function Viewer() {
   const { pick } = useLang()
+  const location = useLocation()
   const [sel, setSel] = useState<Sel | null>(null)
   const [snap, setSnap] = useState<Snap>('peek')
   const [postTab, setPostTab] = useState<PostTab>('myth')
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const slug = params.get('slug')
+    const mesh = params.get('mesh')
+    if (slug) {
+      setSel({ slug, mesh: null })
+      setSnap((s) => (s === 'peek' ? 'half' : s))
+      return
+    }
+    if (mesh) {
+      setSel({ slug: null, mesh })
+      setSnap((s) => (s === 'peek' ? 'half' : s))
+    }
+  }, [location.search])
 
   const muscle = sel?.slug ? (bySlug.get(sel.slug) ?? null) : null
   const partTarget =

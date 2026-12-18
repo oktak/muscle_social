@@ -50,7 +50,7 @@ export function CommentList({ title, state }: Props) {
                     className="btn btn-ghost btn-xs"
                     disabled={state.busy}
                     onClick={() => {
-                      void state.remove(c.id)
+                      if (window.confirm(t.confirmDeleteComment)) void state.remove(c.id)
                     }}
                   >
                     {t.commentDelete}

@@ -45,6 +45,11 @@ export function resolveMesh(meshName: string): string | null {
   return null
 }
 
+export function parseTarget(target: string): { slug: string | null; mesh: string | null } {
+  if (target.startsWith('mesh:')) return { slug: null, mesh: target.slice(5) }
+  return { slug: target, mesh: null }
+}
+
 /** "abdominal part of left pectoralis major" -> "Abdominal part of left pectoralis major" */
 function humanize(meshName: string): string {
   return normalizeMeshName(meshName)

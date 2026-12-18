@@ -36,7 +36,10 @@ export function Admin() {
   return (
     <div className="h-full overflow-y-auto p-4">
       <div className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-2xl font-bold">{t.postReview}</h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-2xl font-bold">{t.postReview}</h1>
+          <button className="btn btn-ghost btn-sm" onClick={load} disabled={loading || busy}>{t.refresh}</button>
+        </div>
 
         <div role="tablist" className="tabs tabs-boxed tabs-sm bg-base-200">
           {STATUSES.map((s) => (

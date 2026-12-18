@@ -47,12 +47,42 @@ pub fn mount(cfg: &mut web::ServiceConfig) {
         web::scope("/comments")
             .route("", web::get().to(list))
             .route("", web::post().to(create))
+            .route("/mine", web::get().to(mine))
             .route("/{id}", web::delete().to(remove)),
     );
 }
 
 pub async fn usage(user: AuthUser, pool: web::Data<AnyPool>) -> AppResult<HttpResponse> {
     Ok(HttpResponse::Ok().json(auth::usage_today(pool.as_ref(), &user.id).await?))
+}
+
+async fn mine(user: AuthUser, pool: web::Data<AnyPool>) -> AppResult<HttpResponse> {
+    let rows = sqlx::query_as::<_, (String, String, String, String, String, i64, String)>(
+        "SELECT c.id, c.muscle_slug, c.user_id, u.display_name, c.body, c.word_count, c.created_at
+         FROM comments c JOIN users u ON u.id = c.user_id
+         WHERE c.user_id = ?
+         ORDER BY c.created_at DESC
+         LIMIT 100",
+    )
+    .bind(&user.id)
+    .fetch_all(pool.as_ref())
+    .await?;
+
+    let items: Vec<CommentJson> = rows
+        .into_iter()
+        .map(
+            |(id, muscle_slug, user_id, display_name, body, word_count, created_at)| CommentJson {
+                id,
+                muscle_slug,
+                user_id,
+                display_name,
+                body,
+                word_count,
+                created_at,
+            },
+        )
+        .collect();
+    Ok(HttpResponse::Ok().json(json!({ "items": items })))
 }
 
 async fn list(query: web::Query<MuscleQuery>, pool: web::Data<AnyPool>) -> AppResult<HttpResponse> {

@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { bySlug, humanize, parseTarget } from '../data/catalog'
+import { useMyComments } from '../hooks/useComments'
 import { useLang } from '../i18n/LangContext'
 
 export function Profile() {
-  const { t } = useLang()
+  const { t, pick } = useLang()
   const { user, loading, logout } = useAuth()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
+  const mine = useMyComments(Boolean(user))
 
   async function signOut() {
     setBusy(true)
@@ -69,7 +72,45 @@ export function Profile() {
             <div className="divider my-0" />
 
             <h2 className="text-lg font-semibold">{t.myComments}</h2>
-            <p className="text-sm opacity-70">{t.comingLater}</p>
+            {mine.loading ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : mine.error ? (
+              <div className="alert alert-error text-sm">{mine.error}</div>
+            ) : mine.items.length === 0 ? (
+              <p className="text-sm opacity-70">{t.noMyComments}</p>
+            ) : (
+              <ul className="space-y-2">
+                {mine.items.map((c) => {
+                  const target = parseTarget(c.muscle_slug)
+                  const m = target.slug ? bySlug.get(target.slug) : null
+                  const label = m ? pick(m.name) : target.mesh ? humanize(target.mesh) : c.muscle_slug
+                  const href = target.slug ? `/?slug=${encodeURIComponent(target.slug)}` : `/?mesh=${encodeURIComponent(target.mesh ?? '')}`
+                  return (
+                    <li key={c.id} className="rounded-box border border-base-300 p-3">
+                      <div className="flex items-center justify-between gap-2 text-xs opacity-60">
+                        <Link to={href} className="link link-hover font-semibold text-base-content">
+                          {label}
+                        </Link>
+                        <span>{new Date(c.created_at).toLocaleDateString()}</span>
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.body}</p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className="text-xs opacity-60">{c.word_count} {t.commentWordsUnit}</span>
+                        <button
+                          className="btn btn-ghost btn-xs"
+                          disabled={mine.busy}
+                          onClick={() => {
+                            if (window.confirm(t.confirmDeleteComment)) void mine.remove(c.id)
+                          }}
+                        >
+                          {t.commentDelete}
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
 
             <button className="btn btn-outline" onClick={signOut} disabled={busy}>
               {busy ? t.submitting : t.logout}

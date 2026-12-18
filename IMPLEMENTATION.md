@@ -15,10 +15,10 @@ tabs, a member system with comments, and a submission UI for new post links.
 - [x] Phase 4 — comments + 280-word daily meter on all 467 parts
 - [x] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
 - [x] Phase 6 — DeepSeek auto-detect + `/add-post` polish
-- [ ] Phase 7 — profile, admin page, attributions, empty/error states
+- [x] Phase 7 — profile, admin page, attributions, empty/error states
 - [ ] Phase 8 — deploy to Pages + Render + Supabase
 
-Current position: Phase 6 is complete (30 Rust tests pass); start with Phase 7.
+Current position: Phase 7 is complete (31 Rust tests pass); start with Phase 8.
 
 ---
 
@@ -208,6 +208,7 @@ comment_usage(user_id, day, words, PRIMARY KEY(user_id, day))   -- day = YYYY-MM
 | POST | `/api/admin/posts/{id}/review` | admin | `{action: approve\|reject}` |
 | POST | `/api/ai/detect` | member | `{url, text?}` → `{muscle_slug, tab, category, title, confidence}` |
 | GET | `/api/comments?muscle=` | public | newest first |
+| GET | `/api/comments/mine` | member | own comments, newest first |
 | POST | `/api/comments` | member | enforces daily word budget |
 | DELETE | `/api/comments/{id}` | owner/admin | returns updated usage |
 | GET | `/api/usage` | member | `{day, used, limit, remaining}` |
@@ -355,7 +356,7 @@ US$1 (~HK$7.8 / ¥2.2 per 3,000 calls).
 | 7 | Profile, admin page, attributions page, empty/error states | All routes reachable, mobile + desktop checked |
 | 8 | Deploy: Pages + Render + Supabase, README, licence text | Live URL works on a phone; production data survives a redeploy |
 
-**Testing**: `cargo test` (30 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
+**Testing**: `cargo test` (31 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
 and both budgets; `tsc --noEmit` + `npm run lint` + `npm run build` for the frontend; manual
 browser check after every phase; save with git before each big phase.
 

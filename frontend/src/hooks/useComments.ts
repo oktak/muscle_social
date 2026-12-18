@@ -104,3 +104,56 @@ export function useComments(target: string | null) {
 }
 
 export type CommentState = ReturnType<typeof useComments>
+
+type MineResult = { items: Comment[] }
+
+export function useMyComments(enabled: boolean) {
+  const { refresh } = useAuth()
+  const [items, setItems] = useState<Comment[]>([])
+  const [loading, setLoading] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    if (!enabled) {
+      setItems([])
+      setError(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await api<MineResult>('/comments/mine')
+      setItems(res.items)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setItems([])
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Request failed')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [enabled])
+
+  useEffect(() => { void load() }, [load])
+
+  const remove = useCallback(async (id: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await api(`/comments/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      setItems((prev) => prev.filter((c) => c.id !== id))
+      void refresh().catch(() => {})
+      return true
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Request failed')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }, [refresh])
+
+  return { items, loading, busy, error, remove, reload: load }
+}

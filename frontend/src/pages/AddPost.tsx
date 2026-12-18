@@ -235,7 +235,7 @@ export function AddPost() {
           </div>
         )}
 
-        {message && <div className="alert alert-info text-sm">{message}</div>}
+        {message && <div className={`alert text-sm ${message.startsWith(t.postFailed) || message.startsWith(t.detectFailed) ? 'alert-error' : 'alert-info'}`}>{message}</div>}
 
         <button
           type="submit"

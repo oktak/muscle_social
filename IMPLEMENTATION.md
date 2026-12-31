@@ -16,9 +16,10 @@ tabs, a member system with comments, and a submission UI for new post links.
 - [x] Phase 5 — social posts: submit → pending → admin approve → viewer tabs
 - [x] Phase 6 — DeepSeek auto-detect + `/add-post` polish
 - [x] Phase 7 — profile, admin page, attributions, empty/error states
-- [ ] Phase 8 — deploy to Pages + Render + Supabase
+- [x] Phase 8 — deploy prep: Pages Functions proxy, `_redirects`/`_headers`/`_routes.json`, env templates, LICENSE, README deploy steps
+- [ ] Phase 8 — live deploy to Pages + Render + Supabase (manual, needs live accounts/credentials)
 
-Current position: Phase 7 is complete (31 Rust tests pass); start with Phase 8.
+Current position: Phase 8 deploy prep is complete and re-verified locally (31 Rust tests pass; frontend `nvm use` → `typecheck`/`lint`/`build` pass). Review fixes: proxy `try/catch` → JSON 502 on upstream failure, `_routes.json` to keep static assets off Functions quota, JSON parse guard in `api/client.ts`, shared `RateLimiter` across Actix workers, `realip_remote_addr()` for client IP behind Cloudflare, README Supabase **direct** (port 5432) connection advice for startup migrations. Actual Cloudflare Pages + Render + Supabase deploy was not executed (needs live accounts/credentials/URLs); commit the untracked deploy files before connecting Pages git integration.
 
 ---
 
@@ -56,9 +57,10 @@ muscle_social/
 │   │   ├── anatomy.glb          # downloaded asset (6.88 MB)
 │   │   ├── mesh_mapping.json    # mesh metadata from BodyExplorer
 │   │   ├── _redirects           # SPA fallback for Cloudflare Pages
-│   │   └── _headers              # caching rules for the GLB
+│   │   ├── _headers             # caching rules for the GLB
+│   │   └── _routes.json         # invoke Functions only for /api/*
 │   ├── functions/               # Cloudflare Pages Functions (production API proxy)
-│   │   └── api/[[path]].ts
+│   │   └── api/[[path]].js
 │   └── src/
 │       ├── main.tsx  App.tsx  router.tsx
 │       ├── i18n/                # en.ts, zh-TW.ts, LangContext
@@ -269,13 +271,11 @@ Needed if you ever call `http://localhost:8081` directly (e.g. testing with curl
 second frontend dev server):
 
 ```rust
-// backend/src/main.rs
-Cors::default()
-    .allowed_origin("http://localhost:5173")     // Vite dev server
-    .allowed_origin("http://127.0.0.1:5173")
-    .allowed_origin(&cfg.frontend_origin)        // production origin from env
-    .allowed_methods(vec!["GET", "POST", "DELETE", "OPTIONS"])
-    .allowed_headers(vec![header::CONTENT_TYPE, header::COOKIE])
+// backend/src/cors.rs — origins come from FRONTEND_ORIGINS (comma-separated)
+let mut cors = Cors::default();
+for origin in origins { cors = cors.allowed_origin(origin); }
+cors.allowed_methods(["GET", "POST", "DELETE", "OPTIONS"])
+    .allowed_headers([header::CONTENT_TYPE, header::COOKIE])
     .supports_credentials()                      // required for cookies
     .max_age(3600)
 ```
@@ -284,8 +284,8 @@ Rules to remember:
 - Never use `allowed_origin("*")` together with `supports_credentials()` — browsers reject it.
 - The backend must answer `OPTIONS` preflight (Actix does this automatically once `Cors` is
   registered as middleware **before** the app data / routes).
-- `FRONTEND_ORIGIN` env var holds the production origin (`https://<project>.pages.dev`);
-  on Render it must be set, otherwise production calls fail the origin check.
+- `FRONTEND_ORIGINS` env var holds the allowed origins, comma-separated (include
+  `https://<project>.pages.dev`); on Render it must be set for the direct-CORS fallback.
 
 ### 7.3 Production (Cloudflare Pages → render.com) — Pages Functions proxy
 Different *sites* (`*.pages.dev` vs `onrender.com`), so a plain fetch would need
@@ -293,13 +293,14 @@ Different *sites* (`*.pages.dev` vs `onrender.com`), so a plain fetch would need
 same-origin:
 
 ```
-frontend/functions/api/[[path]].ts
+frontend/functions/api/[[path]].js
   → fetch(`${API_ORIGIN}/api/...`, { method, headers, body })   // API_ORIGIN = Pages env var
-  → stream the response back, copying Set-Cookie headers
+  → stream the response back, copying Set-Cookie headers; JSON 502 on upstream failure
 ```
 
 The browser calls `/api/...` on its own domain → `SameSite=Lax`, no CORS at all, and the Render
-URL stays hidden. The same file works for the dev preview (`wrangler pages dev`) if ever needed.
+URL stays hidden. `public/_routes.json` limits Functions to `/api/*` so static files stay on the
+free Pages request quota. The same file works for the dev preview (`wrangler pages dev`) if ever needed.
 
 **Fallback (documented alternative):** skip the proxy and use §7.2 CORS with
 `allowed_origin("https://<project>.pages.dev")`, plus session cookies
@@ -316,22 +317,25 @@ URL stays hidden. The same file works for the dev preview (`wrangler pages dev`)
 
 ## 8. Deployment
 
-**Environment variables (backend)**: `DATABASE_URL`, `SESSION_SECRET`, `FRONTEND_ORIGIN`,
+**Environment variables (backend)**: `DATABASE_URL`, `SESSION_SECRET` (unused by auth today;
+sessions are opaque random tokens), `FRONTEND_ORIGINS` (comma-separated),
 `PORT` (Render sets this), `COOKIE_SECURE` (`false` locally, `true` on https),
 `DEEPSEEK_API_KEY` (optional), `DEEPSEEK_API_URL`/`DEEPSEEK_MODEL` (optional overrides), `RUST_LOG`.
-**Environment variables (Pages)**: `API_ORIGIN` (e.g. `https://muscle-api.onrender.com`),
-`VITE_API_BASE` (empty when using the proxy).
+**Environment variables (Pages)**: `API_ORIGIN` (e.g. `https://muscle-api.onrender.com`).
+`VITE_API_BASE` in `frontend/.env.example` is unused — `api/client.ts` always calls `/api` through the proxy.
 
 **Cloudflare Pages**: root `frontend/`, build command `npm run build`, output `dist`,
 `public/_redirects` = `/*  /index.html  200` (SPA fallback), git-integration deploy on push.
-`public/_headers` gives long-cache to `/anatomy.glb` and no-cache to `index.html`.
+`public/_headers` gives long-cache to `/anatomy.glb` and no-cache to `index.html`;
+`public/_routes.json` invokes Functions only for `/api/*`.
 
 **render.com**: Web Service, root `backend/`, build `cargo build --release --locked`,
 start `./target/release/muscle-api`, health check `/api/health`. Note: the free instance sleeps
 (~50 s cold start); keep the sqlx pool `max_connections` ≤ 5.
 
-**Supabase**: create project → copy the pooled connection string into `DATABASE_URL`
-(`…?sslmode=require`) → migrations run automatically on boot. SQLite stays for local dev —
+**Supabase**: create project → copy the **direct** connection string (port 5432, not the pooled
+6543 string) into `DATABASE_URL` (`…?sslmode=require`) → migrations run automatically on boot
+and need a session-level advisory lock that a transaction pooler can break. SQLite stays for local dev —
 same code, driver chosen by the URL scheme (`sqlite:` vs `postgres:`). If SQLite is ever wanted
 in production it requires a Render paid plan + persistent disk, otherwise data is wiped on
 redeploy.
@@ -354,7 +358,7 @@ US$1 (~HK$7.8 / ¥2.2 per 3,000 calls).
 | 5 | Social posts: submit → pending → admin approve → tabs on the viewer | A Threads link appears under "Misinformation" after approval |
 | 6 | Auto-detect (DeepSeek) + `/add-post` polish (og:image thumbnails) | Paste a URL, confirm the suggestion |
 | 7 | Profile, admin page, attributions page, empty/error states | All routes reachable, mobile + desktop checked |
-| 8 | Deploy: Pages + Render + Supabase, README, licence text | Live URL works on a phone; production data survives a redeploy |
+| 8 | Deploy prep: Pages Functions + `_redirects`/`_headers`/`_routes.json`, env templates, README, licence text | Checks pass locally; commit files then run the manual Pages/Render/Supabase deploy |
 
 **Testing**: `cargo test` (31 Rust tests now) for word counting (EN/ZH/mixed), auth, moderation
 and both budgets; `tsc --noEmit` + `npm run lint` + `npm run build` for the frontend; manual

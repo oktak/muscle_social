@@ -8,7 +8,7 @@ The full build plan lives in [`IMPLEMENTATION.md`](./IMPLEMENTATION.md).
 
 ## Status
 
-Phases 0–7 are done and tested:
+Phases 0–8 are done and tested locally:
 
 - [x] Vite + React + TypeScript frontend with Tailwind CSS v4 + daisyUI 5
 - [x] 3D body (467 meshes) with click-to-select, symmetric highlight, camera focus
@@ -21,7 +21,9 @@ Phases 0–7 are done and tested:
 - [x] Social posts: member submit → pending → admin approve/reject → viewer tabs under all parts
 - [x] DeepSeek auto-detect in `/add-post` (optional, needs `DEEPSEEK_API_KEY`)
 - [x] Profile shows/deletes your comments; attributions + disclaimer footer; admin refresh
-- [ ] Deploy (Phase 8)
+- [x] Deploy prep: Cloudflare Pages proxy (`functions/api/[[path]].js`), SPA `_redirects`/`_headers`, env templates, MIT licence
+
+> Note: a real production deploy (Cloudflare Pages + Render + Supabase) needs live accounts/URLs and is not executed from this repo.
 
 ## Requirements
 
@@ -94,10 +96,33 @@ shared/muscles.json    all reading content, English + Traditional Chinese (one s
 frontend/              Vite + React + TS + Tailwind v4 + daisyUI 5
   public/anatomy.glb   3D body, 467 meshes (BodyParts3D + Z-Anatomy, CC BY-SA)
   public/mesh_mapping.json  per-mesh metadata; also powers the /add-post part picker
+  public/_redirects    SPA fallback for Cloudflare Pages
+  public/_headers      cache rules (long-cache model/assets, no-cache index.html)
+  functions/api/[[path]].js  Cloudflare Pages proxy: /api/* -> Render (same-origin, no CORS)
 backend/               Rust Actix-Web 4 + sqlx (SQLite now, Postgres later)
-  src/routes/            health, auth, comments, posts, admin
+  src/routes/            health, auth, comments, posts, admin, ai
   migrations/0001_init.sql   users, sessions, social_posts, comments, comment_usage
+LICENSE                MIT (code); third-party asset licences listed in /attributions
 ```
+
+## Deploy (Phase 8)
+
+Deploy is manual (needs your accounts). Files in this repo are prepared for it:
+
+1. **Supabase (Postgres)**: create a project → copy the **direct** connection string (port 5432,
+   not the PgBouncer pooler on 6543) and set `DATABASE_URL=postgres://...?...sslmode=require`
+   on the backend. Startup migrations need a session-level advisory lock, which the pooler can
+   break. Migrations run on boot.
+2. **Render (backend)**: Web Service, root `backend/`, build `cargo build --release --locked`,
+   start `./target/release/muscle-api`, health check `/api/health`. Env vars:
+   `DATABASE_URL`, `SESSION_SECRET` (long random), `FRONTEND_ORIGINS=https://<project>.pages.dev`,
+   `COOKIE_SECURE=true`, `PORT` (Render sets), optional `DEEPSEEK_API_KEY`. Free tier sleeps (~50s cold start);
+   pool is capped at 5 connections.
+3. **Cloudflare Pages (frontend)**: root `frontend/`, build `npm run build`, output `dist`.
+   Env var: `API_ORIGIN=https://<your>.onrender.com` (used by `functions/api/[[path]].js`).
+   The proxy makes `/api/*` same-origin so the `sid` cookie stays `SameSite=Lax`.
+
+Local stays the same: Vite proxies `/api` to `localhost:8081`, SQLite via `backend/.env`.
 
 ## Editing content
 

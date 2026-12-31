@@ -22,7 +22,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   })
 
   const text = await res.text()
-  const data: unknown = text ? JSON.parse(text) : null
+  let data: unknown = null
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      throw new ApiError(res.status, `Unexpected response (${res.status})`, text)
+    }
+  }
 
   if (!res.ok) {
     const body = data as { error?: string } | null

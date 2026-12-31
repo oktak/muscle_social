@@ -74,7 +74,11 @@ fn validate_email_password(email: &str, password: &str) -> AppResult<String> {
 }
 
 fn check_rate(req: &HttpRequest, limiter: &web::Data<auth::RateLimiter>) -> AppResult<()> {
-    let ip = req.connection_info().peer_addr().unwrap_or("unknown").to_string();
+    let ip = req
+        .connection_info()
+        .realip_remote_addr()
+        .unwrap_or("unknown")
+        .to_string();
     limiter.check(&format!("auth:{ip}"), 10, Duration::from_secs(60))
 }
 

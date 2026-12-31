@@ -22,6 +22,7 @@ async fn main() -> std::io::Result<()> {
     // Dev CORS: http://localhost:5173 (Vite). Production origin comes from FRONTEND_ORIGINS.
     let origins = cfg.frontend_origins.clone();
     let port = cfg.port;
+    let limiter = actix_web::web::Data::new(RateLimiter::default());
 
     tracing::info!("listening on 0.0.0.0:{}", cfg.port);
 
@@ -30,7 +31,7 @@ async fn main() -> std::io::Result<()> {
             .wrap(cors::build(&origins))
             .app_data(actix_web::web::Data::new(pool.clone()))
             .app_data(actix_web::web::Data::new(cfg.clone()))
-            .app_data(actix_web::web::Data::new(RateLimiter::default()))
+            .app_data(limiter.clone())
             .app_data(actix_web::web::JsonConfig::default().limit(64 * 1024))
             .configure(routes::mount)
             .default_service(actix_web::web::route().to(|| async {

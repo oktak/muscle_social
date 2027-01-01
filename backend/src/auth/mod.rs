@@ -89,7 +89,7 @@ where
     let created_at = now_utc();
     let expires_at = (Utc::now() + chrono::Duration::days(SESSION_DAYS)).to_rfc3339();
 
-    sqlx::query("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
+    sqlx::query("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES ($1, $2, $3, $4)")
         .bind(&token)
         .bind(user_id)
         .bind(created_at)
@@ -104,7 +104,7 @@ pub async fn delete_session<'e, E>(executor: E, token: &str) -> AppResult<()>
 where
     E: sqlx::Executor<'e, Database = sqlx::Any>,
 {
-    sqlx::query("DELETE FROM sessions WHERE token = ?")
+    sqlx::query("DELETE FROM sessions WHERE token = $1")
         .bind(token)
         .execute(executor)
         .await?;
@@ -115,7 +115,7 @@ pub async fn user_from_token(pool: &AnyPool, token: &str) -> AppResult<Option<Au
     let row = sqlx::query_as::<_, (String, String, String, String)>(
         "SELECT u.id, u.email, u.display_name, u.role
          FROM sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.token = ? AND s.expires_at > ?",
+         WHERE s.token = $1 AND s.expires_at > $2",
     )
     .bind(token)
     .bind(now_utc())
@@ -133,7 +133,7 @@ pub async fn user_from_token(pool: &AnyPool, token: &str) -> AppResult<Option<Au
 pub async fn usage_today(pool: &AnyPool, user_id: &str) -> AppResult<Usage> {
     let day = hk_today();
     let used: i64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(words), 0) FROM comment_usage WHERE user_id = ? AND day = ?",
+        "SELECT COALESCE(SUM(words), 0) FROM comment_usage WHERE user_id = $1 AND day = $2",
     )
     .bind(user_id)
     .bind(&day)

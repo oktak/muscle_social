@@ -43,7 +43,7 @@ async fn queue(
     let rows = sqlx::query_as::<_, PostRow>(&format!(
         "SELECT {POST_COLUMNS}
          FROM social_posts p LEFT JOIN users u ON u.id = p.submitted_by
-         WHERE (? = 'all' OR p.status = ?)
+         WHERE ($1 = 'all' OR p.status = $2)
          ORDER BY p.created_at DESC"
     ))
     .bind(&status)
@@ -66,7 +66,7 @@ async fn review(
         return Err(AppError::BadRequest("invalid review action".into()));
     }
 
-    let current: Option<String> = sqlx::query_scalar("SELECT status FROM social_posts WHERE id = ?")
+    let current: Option<String> = sqlx::query_scalar("SELECT status FROM social_posts WHERE id = $1")
         .bind(&path.id)
         .fetch_optional(pool.as_ref())
         .await?;
@@ -85,7 +85,7 @@ async fn review(
     };
     let reviewed_at = auth::now_utc();
 
-    sqlx::query("UPDATE social_posts SET status = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ?")
+    sqlx::query("UPDATE social_posts SET status = $1, reviewed_by = $2, reviewed_at = $3 WHERE id = $4")
         .bind(status)
         .bind(&admin.0.id)
         .bind(&reviewed_at)

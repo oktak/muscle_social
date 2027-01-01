@@ -120,7 +120,7 @@ async fn register(
     let created_at = auth::now_utc();
     let inserted = sqlx::query(
         "INSERT INTO users (id, email, password_hash, display_name, role, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)",
+         VALUES ($1, $2, $3, $4, $5, $6)",
     )
     .bind(&id)
     .bind(&email)
@@ -171,7 +171,7 @@ async fn login(
 
     let email = validate_email_password(&body.email, &body.password)?;
     let row = sqlx::query_as::<_, (String, String, String, String, String)>(
-        "SELECT id, email, display_name, role, password_hash FROM users WHERE email = ?",
+        "SELECT id, email, display_name, role, password_hash FROM users WHERE email = $1",
     )
     .bind(&email)
     .fetch_optional(pool.as_ref())

@@ -60,7 +60,7 @@ async fn mine(user: AuthUser, pool: web::Data<AnyPool>) -> AppResult<HttpRespons
     let rows = sqlx::query_as::<_, (String, String, String, String, String, i64, String)>(
         "SELECT c.id, c.muscle_slug, c.user_id, u.display_name, c.body, c.word_count, c.created_at
          FROM comments c JOIN users u ON u.id = c.user_id
-         WHERE c.user_id = ?
+         WHERE c.user_id = $1
          ORDER BY c.created_at DESC
          LIMIT 100",
     )
@@ -89,7 +89,7 @@ async fn list(query: web::Query<MuscleQuery>, pool: web::Data<AnyPool>) -> AppRe
     let rows = sqlx::query_as::<_, (String, String, String, String, String, i64, String)>(
         "SELECT c.id, c.muscle_slug, c.user_id, u.display_name, c.body, c.word_count, c.created_at
          FROM comments c JOIN users u ON u.id = c.user_id
-         WHERE c.muscle_slug = ?
+         WHERE c.muscle_slug = $1
          ORDER BY c.created_at DESC",
     )
     .bind(&query.muscle)
@@ -141,7 +141,7 @@ async fn create(
     let mut tx = pool.begin().await?;
     sqlx::query(
         "INSERT INTO comments (id, muscle_slug, user_id, body, word_count, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)",
+         VALUES ($1, $2, $3, $4, $5, $6)",
     )
     .bind(&id)
     .bind(muscle_slug)
@@ -153,10 +153,10 @@ async fn create(
     .await?;
 
     let updated = sqlx::query(
-        "INSERT INTO comment_usage (user_id, day, words) VALUES (?, ?, ?)
+        "INSERT INTO comment_usage (user_id, day, words) VALUES ($1, $2, $3)
          ON CONFLICT(user_id, day) DO UPDATE
          SET words = comment_usage.words + excluded.words
-         WHERE comment_usage.words + excluded.words <= ?",
+         WHERE comment_usage.words + excluded.words <= $4",
     )
     .bind(&user.id)
     .bind(&day)
@@ -190,7 +190,7 @@ async fn remove(
     user: AuthUser,
     pool: web::Data<AnyPool>,
 ) -> AppResult<HttpResponse> {
-    let owner: Option<String> = sqlx::query_scalar("SELECT user_id FROM comments WHERE id = ?")
+    let owner: Option<String> = sqlx::query_scalar("SELECT user_id FROM comments WHERE id = $1")
         .bind(&path.id)
         .fetch_optional(pool.as_ref())
         .await?;
@@ -202,7 +202,7 @@ async fn remove(
         return Err(AppError::Forbidden("not your comment".into()));
     }
 
-    sqlx::query("DELETE FROM comments WHERE id = ?")
+    sqlx::query("DELETE FROM comments WHERE id = $1")
         .bind(&path.id)
         .execute(pool.as_ref())
         .await?;

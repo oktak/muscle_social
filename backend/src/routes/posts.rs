@@ -110,7 +110,7 @@ pub(crate) async fn fetch(pool: &AnyPool, id: &str) -> AppResult<Option<PostJson
     let row = sqlx::query_as::<_, PostRow>(&format!(
         "SELECT {POST_COLUMNS}
          FROM social_posts p LEFT JOIN users u ON u.id = p.submitted_by
-         WHERE p.id = ?"
+         WHERE p.id = $1"
     ))
     .bind(id)
     .fetch_optional(pool)
@@ -169,8 +169,8 @@ async fn list(query: web::Query<PostQuery>, pool: web::Data<AnyPool>) -> AppResu
         "SELECT {POST_COLUMNS}
          FROM social_posts p LEFT JOIN users u ON u.id = p.submitted_by
          WHERE p.status = 'approved'
-           AND (? = '' OR p.muscle_slug = ?)
-           AND (? = '' OR p.tab = ?)
+           AND ($1 = '' OR p.muscle_slug = $2)
+           AND ($3 = '' OR p.tab = $4)
          ORDER BY p.created_at DESC"
     ))
     .bind(&muscle)
@@ -216,7 +216,7 @@ async fn create(
     let (start, end) = auth::hk_day_bounds();
     let used: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM social_posts
-         WHERE submitted_by = ? AND created_at >= ? AND created_at < ?",
+         WHERE submitted_by = $1 AND created_at >= $2 AND created_at < $3",
     )
     .bind(&user.id)
     .bind(&start)
@@ -239,7 +239,7 @@ async fn create(
         "INSERT INTO social_posts
          (id, url, platform, title, muscle_slug, tab, category, note, lang,
           submitted_by, status, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', $11)",
     )
     .bind(&id)
     .bind(url)

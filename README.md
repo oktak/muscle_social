@@ -98,7 +98,8 @@ frontend/              Vite + React + TS + Tailwind v4 + daisyUI 5
   public/mesh_mapping.json  per-mesh metadata; also powers the /add-post part picker
   public/_redirects    SPA fallback for Cloudflare Pages
   public/_headers      cache rules (long-cache model/assets, no-cache index.html)
-  functions/api/[[path]].js  Cloudflare Pages proxy: /api/* -> Render (same-origin, no CORS)
+  public/_worker.js          Cloudflare Worker: /api/* -> Render, else static assets
+  wrangler.jsonc             Worker entrypoint + assets.run_worker_first for /api
 backend/               Rust Actix-Web 4 + sqlx (SQLite now, Postgres later)
   src/routes/            health, auth, comments, posts, admin, ai
   migrations/0001_init.sql   users, sessions, social_posts, comments, comment_usage
@@ -115,12 +116,14 @@ Deploy is manual (needs your accounts). Files in this repo are prepared for it:
    break. Migrations run on boot.
 2. **Render (backend)**: Web Service, root `backend/`, build `cargo build --release --locked`,
    start `./target/release/muscle-api`, health check `/api/health`. Env vars:
-   `DATABASE_URL`, `SESSION_SECRET` (long random), `FRONTEND_ORIGINS=https://<project>.pages.dev`,
+   `DATABASE_URL`, `SESSION_SECRET` (long random), `FRONTEND_ORIGINS=https://<project>.workers.dev`,
    `COOKIE_SECURE=true`, `PORT` (Render sets), optional `DEEPSEEK_API_KEY`. Free tier sleeps (~50s cold start);
    pool is capped at 5 connections.
-3. **Cloudflare Pages (frontend)**: root `frontend/`, build `npm run build`, output `dist`.
-   Env var: `API_ORIGIN=https://<your>.onrender.com` (used by `functions/api/[[path]].js`).
-   The proxy makes `/api/*` same-origin so the `sid` cookie stays `SameSite=Lax`.
+3. **Cloudflare Workers (frontend)**: root `frontend/`, build `npm run build`, `wrangler.jsonc`
+   points `main` at `public/_worker.js` and `assets.directory` at `dist`. Env var:
+   `API_ORIGIN=https://<your>.onrender.com`. `run_worker_first` makes `/api/*` hit the Worker
+   before static assets, so POST is not rejected with `405`. The proxy makes `/api/*` same-origin
+   so the `sid` cookie stays `SameSite=Lax`.
 
 Local stays the same: Vite proxies `/api` to `localhost:8081`, SQLite via `backend/.env`.
 
